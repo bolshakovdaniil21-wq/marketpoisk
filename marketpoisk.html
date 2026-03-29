@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>МаркетПоиск — поиск товаров с российских маркетплейсов</title>
+<meta name="description" content="Ищите товары на Wildberries, Ozon, Яндекс Маркет и 200+ магазинах. Реальные фото, цены, прямые ссылки."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0c0e14;--bg2:#13161f;--bg3:#1a1e2a;--card:#181c27;
+  --border:rgba(255,255,255,.07);--accent:#00e5a0;--accent2:#00b8ff;
+  --text:#e8eaf0;--muted:#8890a8;--white:#fff;
+  --r:16px;--rs:10px;--tr:.28s cubic-bezier(.4,0,.2,1);
+  --fh:'Unbounded',sans-serif;--fb:'Onest',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+.container{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* HEADER */
+.header{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;transition:background var(--tr)}
+.header.scrolled{background:rgba(12,14,20,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.header__inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--fh);font-size:17px;font-weight:800;letter-spacing:-.5px;color:var(--white)}
+.logo__icon{font-size:20px;color:var(--accent)}
+.nav{display:flex;align-items:center;gap:26px}
+.nav a{font-size:13px;font-weight:500;color:var(--muted);transition:color var(--tr);position:relative}
+.nav a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1.5px;background:var(--accent);transition:width var(--tr)}
+.nav a:hover{color:var(--text)}.nav a:hover::after{width:100%}
+.nav-btn{padding:9px 20px;background:var(--accent);color:#000;font-weight:700;border-radius:50px;transition:var(--tr);font-size:13px}
+.nav-btn:hover{background:#00ffb5;transform:translateY(-1px)}
+.burger{display:none;flex-direction:column;gap:5px;padding:4px;z-index:101}
+.burger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:var(--tr)}
+.burger.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.active span:nth-child(2){opacity:0}
+.burger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 0 60px;overflow:hidden}
+.hero__bg{position:absolute;inset:0;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15}
+.b1{width:560px;height:560px;background:var(--accent);top:-130px;left:-80px;animation:bf 8s ease-in-out infinite}
+.b2{width:360px;height:360px;background:var(--accent2);top:180px;right:0;animation:bf 10s ease-in-out infinite reverse}
+.b3{width:260px;height:260px;background:#8b5cf6;bottom:40px;left:38%;animation:bf 12s ease-in-out infinite}
+@keyframes bf{0%,100%{transform:translate(0,0)scale(1)}33%{transform:translate(28px,-28px)scale(1.05)}66%{transform:translate(-18px,18px)scale(.95)}}
+.hero__grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03)1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at center,black 0%,transparent 75%)}
+.hero__inner{position:relative;z-index:1;max-width:740px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:50px;border:1px solid rgba(0,229,160,.25);background:rgba(0,229,160,.07);font-size:12px;color:var(--accent);font-weight:500;margin-bottom:22px}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+h1{font-family:var(--fh);font-size:clamp(34px,5vw,62px);font-weight:800;line-height:1.1;letter-spacing:-2px;margin-bottom:18px}
+.grad{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:15px;color:var(--muted);margin-bottom:32px;max-width:560px}
+
+/* ПОИСК */
+.search-wrap{margin-bottom:18px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--border);border-radius:50px;padding:7px 7px 7px 20px;transition:border-color var(--tr),box-shadow var(--tr)}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,160,.12)}
+.si{font-size:19px;color:var(--muted);flex-shrink:0}
+.search-box input{flex:1;background:none;border:none;outline:none;font-family:var(--fb);font-size:15px;color:var(--text);min-width:0}
+.search-box input::placeholder{color:var(--muted)}
+.sbtn{flex-shrink:0;padding:12px 28px;background:var(--accent);color:#000;font-weight:700;font-size:14px;border-radius:50px;transition:var(--tr);font-family:var(--fb)}
+.sbtn:hover{background:#00ffb5;transform:scale(1.03)}
+.sbtn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{padding:5px 13px;border-radius:50px;border:1px solid var(--border);font-size:12px;color:var(--muted);cursor:pointer;transition:var(--tr)}
+.tag:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.06)}
+
+.stats{display:flex;align-items:center;gap:20px;margin-top:32px}
+.stat strong{display:block;font-family:var(--fh);font-size:20px;font-weight:800;color:var(--white)}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sep{width:1px;height:32px;background:var(--border)}
+
+/* RESULTS */
+.results{padding:52px 0 64px;background:var(--bg2)}
+
+.filters-panel{display:flex;align-items:flex-start;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+.filters-left{display:flex;flex-direction:column;gap:10px;flex:1;min-width:260px}
+.res-title{font-family:var(--fh);font-size:20px;font-weight:700;margin-bottom:2px}
+.result-count{font-size:13px;color:var(--muted)}
+.sort-btns{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{padding:7px 14px;border-radius:50px;border:1px solid var(--border);font-size:12px;color:var(--muted);transition:var(--tr);font-family:var(--fb)}
+.fbtn.active,.fbtn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.07)}
+
+.price-filter{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;flex-wrap:wrap}
+.pf-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;font-weight:600}
+.pf-inputs{display:flex;align-items:center;gap:7px}
+.pf-iw{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;transition:border-color var(--tr)}
+.pf-iw:focus-within{border-color:var(--accent)}
+.pf-iw span{font-size:12px;color:var(--muted)}
+.pf-input{width:76px;background:none;border:none;outline:none;font-family:var(--fb);font-size:13px;color:var(--text);font-weight:600}
+.pf-dash{color:var(--muted)}
+.pf-apply{padding:7px 14px;background:var(--accent);color:#000;font-weight:700;font-size:12px;border-radius:8px;transition:var(--tr);font-family:var(--fb)}
+.pf-apply:hover{background:#00ffb5}
+.pf-reset{padding:7px 10px;border:1px solid var(--border);color:var(--muted);font-size:12px;border-radius:8px;transition:var(--tr);font-family:var(--fb)}
+.pf-reset:hover{border-color:var(--muted);color:var(--text)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+
+/* CARD */
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:transform var(--tr),border-color var(--tr),box-shadow var(--tr);display:flex;flex-direction:column;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.pcard:hover{transform:translateY(-5px);border-color:rgba(0,229,160,.3);box-shadow:0 16px 44px rgba(0,0,0,.5)}
+
+/* фото */
+.pcard__img-wrap{width:100%;height:190px;position:relative;overflow:hidden;flex-shrink:0;background:#fff;display:flex;align-items:center;justify-content:center}
+.pcard__img{width:100%;height:100%;object-fit:contain;padding:6px;transition:transform .4s ease}
+.pcard:hover .pcard__img{transform:scale(1.07)}
+.pcard__no-img{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg3);font-size:12px;color:var(--muted)}
+.pcard__no-img span{font-size:38px}
+.pcard__disc-badge{position:absolute;top:9px;left:9px;padding:3px 9px;background:linear-gradient(135deg,#ff4444,#ff7b00);border-radius:50px;font-size:11px;color:#fff;font-weight:700;z-index:2}
+.pcard__shop-badge{position:absolute;top:9px;right:9px;padding:3px 9px;border-radius:6px;font-size:10px;color:#fff;font-weight:700;z-index:2}
+
+/* тело */
+.pcard__body{padding:13px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard__source{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.pcard__name{font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
+.pcard__shop{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.pcard__dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pcard__prices{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:2px}
+.pcard__price{font-family:var(--fh);font-size:18px;font-weight:700;color:var(--white)}
+.pcard__old{font-size:11px;color:var(--muted);text-decoration:line-through}
+.pcard__rating{font-size:11px;color:var(--muted)}
+.pcard__rating .s{color:#f59e0b}
+.pcard__btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:var(--rs);background:var(--accent);color:#000;font-weight:700;font-size:12px;transition:var(--tr);font-family:var(--fb);text-decoration:none}
+.pcard__btn:hover{background:#00ffb5;transform:scale(1.02);color:#000}
+
+/* скелетоны */
+.skel{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;animation:fadeUp .35s ease both}
+.skel-img{height:190px;background:var(--bg3);position:relative;overflow:hidden}
+.skel-img::after,.skel-line::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);animation:shim 1.4s infinite}
+@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.skel-body{padding:13px;display:flex;flex-direction:column;gap:8px}
+.skel-line{border-radius:6px;background:var(--bg3);position:relative;overflow:hidden}
+
+/* статус */
+.search-status{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.15);border-radius:var(--r);margin-bottom:20px;font-size:13px;color:var(--accent)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite;flex-shrink:0}
+
+.more-wrap{text-align:center;margin-top:32px}
+.btn-more{padding:12px 36px;border:1.5px solid var(--border);border-radius:50px;font-size:14px;font-weight:600;color:var(--text);transition:var(--tr);font-family:var(--fb)}
+.btn-more:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.btn-more:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--muted)}
+.empty-icon{font-size:52px;margin-bottom:14px}
+.empty p{font-size:14px;line-height:1.7}
+
+/* HOW */
+.how{padding:90px 0;background:var(--bg)}
+.sh{text-align:center;margin-bottom:50px}
+.sl{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:10px}
+.st{font-family:var(--fh);font-size:clamp(24px,3vw,40px);font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin-bottom:8px}
+.ss{font-size:15px;color:var(--muted)}
+.steps{display:flex;align-items:flex-start;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:52px}
+.step{flex:1;min-width:200px;max-width:260px;text-align:center;padding:26px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);position:relative;overflow:hidden;transition:var(--tr)}
+.step::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,160,.06),transparent 60%);opacity:0;transition:opacity var(--tr)}
+.step:hover{transform:translateY(-4px);border-color:rgba(0,229,160,.3)}.step:hover::before{opacity:1}
+.sn{font-family:var(--fh);font-size:42px;font-weight:800;color:rgba(0,229,160,.1);position:absolute;top:8px;right:12px;line-height:1}
+.si2{font-size:32px;margin-bottom:12px}.st2{font-family:var(--fh);font-size:14px;font-weight:700;margin-bottom:7px}
+.sp{font-size:13px;color:var(--muted);line-height:1.6}
+.arr{font-size:24px;color:var(--accent);margin-top:68px;flex-shrink:0;opacity:.5}
+.plats-wrap{text-align:center}
+.plats-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+.plats{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.plt{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--rs);font-size:12px;font-weight:500;transition:var(--tr)}
+.plt:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14)}
+.pl{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0}
+
+/* BENEFITS */
+.bens-sec{padding:90px 0;background:var(--bg2)}
+.bens{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.ben{padding:26px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);transition:var(--tr);position:relative;overflow:hidden}
+.ben::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.ben:hover{transform:translateY(-4px);border-color:rgba(0,229,160,.2)}.ben:hover::after{width:100%}
+.bi{font-size:28px;margin-bottom:12px}
+.ben h3{font-family:var(--fh);font-size:14px;font-weight:700;margin-bottom:7px}
+.ben p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* CTA */
+.cta-sec{padding:70px 0}
+.cta-box{position:relative;border-radius:22px;overflow:hidden;padding:52px 40px;text-align:center}
+.cta-bg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,160,.12),rgba(0,184,255,.08));border:1px solid rgba(0,229,160,.2)}
+.cta-con{position:relative;z-index:1}
+.cta-con h2{font-family:var(--fh);font-size:clamp(20px,3vw,34px);font-weight:800;letter-spacing:-1px;margin-bottom:9px}
+.cta-con p{color:var(--muted);margin-bottom:24px;font-size:14px}
+.cta-box .search-box{max-width:560px;margin:0 auto}
+
+/* FAQ */
+.faq-sec{padding:90px 0;background:var(--bg2)}
+.faq-list{max-width:720px;margin:0 auto}
+.fi{border-bottom:1px solid var(--border)}
+.fq{width:100%;display:flex;align-items:center;justify-content:space-between;padding:18px 0;font-size:14px;font-weight:600;color:var(--text);text-align:left;gap:14px;transition:color var(--tr);font-family:var(--fb)}
+.fq:hover{color:var(--accent)}
+.fa-arr{font-size:16px;flex-shrink:0;transition:transform var(--tr);color:var(--muted)}
+.fi.open .fa-arr{transform:rotate(180deg);color:var(--accent)}
+.fa{overflow:hidden;max-height:0;transition:max-height .4s ease}
+.fa p{padding-bottom:18px;font-size:13px;color:var(--muted);line-height:1.7}
+
+/* FOOTER */
+.footer{background:#080a10;padding:56px 0 0;border-top:1px solid var(--border)}
+.ft{display:grid;grid-template-columns:250px 1fr;gap:52px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+.fb p{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.65}
+.social{display:flex;gap:8px;margin-top:16px}
+.so{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);transition:var(--tr)}
+.so:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.fl{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.fc2 h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+.fc2 a{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;transition:color var(--tr)}
+.fc2 a:hover{color:var(--text)}
+.fbot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 0}
+.fbot p{font-size:11px;color:rgba(136,144,168,.4)}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+@media(max-width:1024px){
+  .hero{min-height:auto;padding:120px 0 60px}
+  .ft{grid-template-columns:1fr;gap:32px}.fl{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .nav{display:none;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:99;justify-content:center;align-items:center;gap:24px}
+  .nav.open{display:flex}.nav a{font-size:19px}.burger{display:flex}
+  .steps{flex-direction:column;align-items:center}.arr{transform:rotate(90deg);margin-top:0}
+  .bens{grid-template-columns:1fr}.fl{grid-template-columns:1fr 1fr;gap:18px}
+  .cta-box{padding:32px 18px}.filters-panel{flex-direction:column}
+}
+@media(max-width:480px){
+  .stats{flex-direction:column;gap:12px}.sep{width:32px;height:1px}
+  .fl{grid-template-columns:1fr}
+  .search-box{flex-wrap:wrap;border-radius:var(--r);padding:10px;gap:7px}
+  .sbtn{width:100%;border-radius:var(--rs);padding:11px}
+}
+</style>
+</head>
+<body>
+
+<header class="header" id="hdr">
+  <div class="container header__inner">
+    <a href="#" class="logo"><span class="logo__icon">⌕</span><span>МаркетПоиск</span></a>
+    <nav class="nav" id="nav">
+      <a href="#how">Как работает</a>
+      <a href="#faq">FAQ</a>
+      <a href="#results" class="nav-btn">Найти товар</a>
+    </nav>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero__bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="hero__grid"></div></div>
+  <div class="container hero__inner">
+    <div class="badge"><span class="bdot"></span>Реальные товары из интернета · Живые фото</div>
+    <h1>Ищи что угодно —<br><span class="grad">находи везде</span></h1>
+    <p class="hero-sub">Введите название товара — сайт найдёт реальные предложения с фотографиями из интернета и покажет прямые ссылки на Wildberries, Ozon, Яндекс Маркет и другие магазины.</p>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="si">⌕</span>
+        <input id="heroIn" type="text" placeholder="Nike Air Force 1, iPhone 15, диван, кофемашина De'Longhi..." autocomplete="off"/>
+        <button class="sbtn" id="heroBtn">Найти</button>
+      </div>
+    </div>
+    <div class="tags">
+      <span class="tag" data-q="Nike Air Force 1">Nike Air Force 1</span>
+      <span class="tag" data-q="iPhone 15 Pro">iPhone 15 Pro</span>
+      <span class="tag" data-q="AirPods Pro 2">AirPods Pro 2</span>
+      <span class="tag" data-q="Dyson V15">Dyson V15</span>
+      <span class="tag" data-q="Samsung Galaxy S24">Samsung S24</span>
+      <span class="tag" data-q="кофемашина DeLonghi">Кофемашина</span>
+      <span class="tag" data-q="диван угловой">Диван</span>
+      <span class="tag" data-q="велосипед горный">Велосипед</span>
+      <span class="tag" data-q="платье летнее">Платье</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>🌐</strong><span>из интернета</span></div>
+      <div class="sep"></div>
+      <div class="stat"><strong>📸</strong><span>живые фото</span></div>
+      <div class="sep"></div>
+      <div class="stat"><strong>200+</strong><span>магазинов</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results" id="results">
+  <div class="container">
+    <div class="filters-panel">
+      <div class="filters-left">
+        <div>
+          <div class="res-title" id="resTitle">Введите запрос для поиска</div>
+          <div class="result-count" id="resCount">Найдёт реальные товары с фото из интернета</div>
+        </div>
+        <div class="sort-btns">
+          <button class="fbtn active" data-sort="rel">По релевантности</button>
+          <button class="fbtn" data-sort="asc">Дешевле</button>
+          <button class="fbtn" data-sort="desc">Дороже</button>
+          <button class="fbtn" data-sort="disc">По скидке</button>
+        </div>
+      </div>
+      <div class="price-filter">
+        <span class="pf-label">💰 Цена</span>
+        <div class="pf-inputs">
+          <div class="pf-iw"><input class="pf-input" id="priceMin" type="number" placeholder="от"/><span>₽</span></div>
+          <span class="pf-dash">—</span>
+          <div class="pf-iw"><input class="pf-input" id="priceMax" type="number" placeholder="до"/><span>₽</span></div>
+        </div>
+        <button class="pf-apply" id="applyPrice">Применить</button>
+        <button class="pf-reset" id="resetPrice">Сбросить</button>
+      </div>
+    </div>
+    <div id="searchStatus" style="display:none" class="search-status">
+      <div class="status-dot"></div>
+      <span id="statusText">Ищем товары...</span>
+    </div>
+    <div class="grid" id="grid">
+      <div class="empty">
+        <div class="empty-icon">🛍️</div>
+        <p>Введите запрос выше — сайт найдёт реальные товары<br>с фотографиями из интернета и ценами в разных магазинах.</p>
+      </div>
+    </div>
+    <div class="more-wrap" id="moreWrap" style="display:none">
+      <button class="btn-more" id="moreBtn">Показать ещё</button>
+    </div>
+
+    <!-- Блок "Ищем также на других сайтах" -->
+    <div id="storesBlock" style="display:none;margin-top:40px;padding-top:32px;border-top:1px solid var(--border)">
+      <div style="font-family:var(--fh);font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px">Ищи «<span id="storesQuery"></span>» также на:</div>
+      <div id="storeLinks" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="container">
+    <div class="sh"><div class="sl">Просто и быстро</div><h2 class="st">Как это работает</h2><p class="ss">Три шага до нужного товара</p></div>
+    <div class="steps">
+      <div class="step"><div class="sn">01</div><div class="si2">🔍</div><h3 class="st2">Введите запрос</h3><p class="sp">Пишите название любого товара — сайт ищет его в интернете и находит реальные предложения с фото.</p></div>
+      <div class="arr">→</div>
+      <div class="step"><div class="sn">02</div><div class="si2">📸</div><h3 class="st2">Видите фото и цены</h3><p class="sp">Реальные фотографии товаров из интернета прямо в карточках. Цены в разных магазинах.</p></div>
+      <div class="arr">→</div>
+      <div class="step"><div class="sn">03</div><div class="si2">🛒</div><h3 class="st2">Переходите к продавцу</h3><p class="sp">Кнопка «Перейти» открывает страницу поиска этого товара у продавца. Покупайте там.</p></div>
+    </div>
+    <div class="plats-wrap">
+      <p class="plats-lbl">Ищем на площадках:</p>
+      <div class="plats">
+        <div class="plt"><span class="pl" style="background:#cb11ab">W</span>Wildberries</div>
+        <div class="plt"><span class="pl" style="background:#005bff">O</span>Ozon</div>
+        <div class="plt"><span class="pl" style="background:#fc3f1d">Я</span>Яндекс.Маркет</div>
+        <div class="plt"><span class="pl" style="background:#21a038">С</span>СберМегаМаркет</div>
+        <div class="plt"><span class="pl" style="background:#111">D</span>DNS</div>
+        <div class="plt"><span class="pl" style="background:#e21f1f">М</span>М.Видео</div>
+        <div class="plt"><span class="pl" style="background:#ff6900">С</span>Ситилинк</div>
+        <div class="plt"><span class="pl" style="background:#00a650">L</span>Leroy Merlin</div>
+        <div class="plt" style="opacity:.6"><span class="pl" style="background:#444">+</span>ещё 192</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bens-sec">
+  <div class="container">
+    <div class="sh"><div class="sl">Почему мы</div><h2 class="st">Реальный поиск — реальные товары</h2></div>
+    <div class="bens">
+      <div class="ben"><div class="bi">🌐</div><h3>Товары из интернета</h3><p>Не база данных — живой поиск. Сайт находит реальные товары с актуальными данными прямо из сети.</p></div>
+      <div class="ben"><div class="bi">📸</div><h3>Настоящие фото</h3><p>Фотографии берутся из интернета по запросу. Видите реальный внешний вид товара.</p></div>
+      <div class="ben"><div class="bi">🔗</div><h3>Прямые ссылки</h3><p>Каждая кнопка ведёт прямо на страницу поиска товара у конкретного продавца.</p></div>
+      <div class="ben"><div class="bi">🛍️</div><h3>Любые категории</h3><p>Электроника, одежда, мебель, еда, спорт, косметика — ищите что угодно.</p></div>
+      <div class="ben"><div class="bi">💰</div><h3>Фильтр по цене</h3><p>Укажите диапазон цен — покажем только то, что вписывается в ваш бюджет.</p></div>
+      <div class="ben"><div class="bi">➕</div><h3>Загрузить ещё</h3><p>Не нашли нужное? Жмите «Показать ещё» — появятся новые варианты от разных магазинов.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-sec">
+  <div class="container">
+    <div class="cta-box">
+      <div class="cta-bg"></div>
+      <div class="cta-con">
+        <h2>Найдите свой товар прямо сейчас</h2>
+        <p>Реальные фото, актуальные цены, прямые ссылки на продавцов</p>
+        <div class="search-box">
+          <span class="si">⌕</span>
+          <input id="ctaIn" type="text" placeholder="Введите название товара..." autocomplete="off"/>
+          <button class="sbtn" id="ctaBtn">Найти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq-sec" id="faq">
+  <div class="container">
+    <div class="sh"><div class="sl">Вопрос — ответ</div><h2 class="st">Часто спрашивают</h2></div>
+    <div class="faq-list">
+      <div class="fi"><button class="fq">Откуда берутся фотографии?<span class="fa-arr">↓</span></button><div class="fa"><p>Фотографии ищутся в интернете по вашему запросу в реальном времени. Это реальные изображения конкретных товаров, а не заглушки или стоковые фото из базы данных.</p></div></div>
+      <div class="fi"><button class="fq">Почему цены примерные?<span class="fa-arr">↓</span></button><div class="fa"><p>Точные цены формируются на сайтах продавцов и меняются постоянно. Мы показываем ориентировочный диапазон. Нажмите «Перейти в магазин» — увидите актуальную цену у продавца.</p></div></div>
+      <div class="fi"><button class="fq">Что делать если нет фото?<span class="fa-arr">↓</span></button><div class="fa"><p>Иногда фото не загружается из-за ограничений сторонних сайтов. В этом случае показывается заглушка. Нажмите кнопку перехода — на сайте продавца всегда есть полные фото.</p></div></div>
+      <div class="fi"><button class="fq">Какие товары можно искать?<span class="fa-arr">↓</span></button><div class="fa"><p>Абсолютно любые — электроника, одежда, обувь, мебель, продукты, товары для животных, косметика, строительные материалы, спорт, детские товары и всё что угодно.</p></div></div>
+      <div class="fi"><button class="fq">Это бесплатно?<span class="fa-arr">↓</span></button><div class="fa"><p>Да, полностью бесплатно. Сервис зарабатывает на партнёрских комиссиях от магазинов при переходе.</p></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="ft">
+      <div class="fb">
+        <a href="#" class="logo"><span class="logo__icon">⌕</span><span>МаркетПоиск</span></a>
+        <p>Поиск реальных товаров с фото из интернета. Прямые ссылки на российские маркетплейсы.</p>
+        <div class="social"><a href="#" class="so">✈</a><a href="#" class="so">ВК</a><a href="#" class="so">Я</a></div>
+      </div>
+      <div class="fl">
+        <div class="fc2"><h4>Категории</h4><a href="#" onclick="trigger('смартфон');return false">Смартфоны</a><a href="#" onclick="trigger('ноутбук');return false">Ноутбуки</a><a href="#" onclick="trigger('кроссовки Nike');return false">Кроссовки</a><a href="#" onclick="trigger('диван');return false">Мебель</a></div>
+        <div class="fc2"><h4>Магазины</h4><a href="https://www.wildberries.ru" target="_blank">Wildberries</a><a href="https://www.ozon.ru" target="_blank">Ozon</a><a href="https://market.yandex.ru" target="_blank">Яндекс.Маркет</a><a href="https://www.dns-shop.ru" target="_blank">DNS</a></div>
+        <div class="fc2"><h4>Компания</h4><a href="#">О нас</a><a href="#">Блог</a><a href="#">Партнёрам</a><a href="#">Контакты</a></div>
+        <div class="fc2"><h4>Поддержка</h4><a href="#">Помощь</a><a href="#">Конфиденциальность</a><a href="#">Соглашение</a></div>
+      </div>
+    </div>
+    <div class="fbot">
+      <p>© 2024 МаркетПоиск. Все права защищены.</p>
+      <p>Цены носят информационный характер. Итоговая цена формируется на сайте продавца.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ================================================================
+// МАГАЗИНЫ
+// ================================================================
+const SHOPS = [
+  { name:'Wildberries',    color:'#cb11ab', url:q=>`https://www.wildberries.ru/catalog/0/search.aspx?search=${E(q)}` },
+  { name:'Ozon',           color:'#005bff', url:q=>`https://www.ozon.ru/search/?text=${E(q)}` },
+  { name:'Яндекс.Маркет', color:'#fc3f1d', url:q=>`https://market.yandex.ru/search?text=${E(q)}` },
+  { name:'СберМегаМаркет',color:'#21a038', url:q=>`https://megamarket.ru/search/?q=${E(q)}` },
+  { name:'DNS',            color:'#111',    url:q=>`https://www.dns-shop.ru/search/?q=${E(q)}` },
+  { name:'М.Видео',        color:'#e21f1f', url:q=>`https://www.mvideo.ru/search?text=${E(q)}` },
+  { name:'Ситилинк',      color:'#ff6900', url:q=>`https://www.citilink.ru/search/?text=${E(q)}` },
+  { name:'Lamoda',         color:'#2d2d2d', url:q=>`https://www.lamoda.ru/catalogsearch/result/?q=${E(q)}` },
+  { name:'Leroy Merlin',   color:'#00a650', url:q=>`https://leroymerlin.ru/search/?q=${E(q)}` },
+  { name:'Hoff',           color:'#e4002b', url:q=>`https://hoff.ru/search/?q=${E(q)}` },
+  { name:'Детский мир',   color:'#0078c8', url:q=>`https://www.detmir.ru/catalog/index/name/${E(q)}/` },
+  { name:'ВкусВилл',      color:'#3cb34a', url:q=>`https://vkusvill.ru/goods/?q=${E(q)}` },
+];
+const E = s=>encodeURIComponent(s);
+
+// ================================================================
+// ЛОКАЛЬНЫЙ ПРОКСИ (python3 proxy.py)
+// ================================================================
+const LOCAL_PROXY = 'http://localhost:8889';
+let localProxyAvailable = null; // null=неизвестно, true/false
+
+async function localProxy(source, query, page=1) {
+  // Не блокируем всё если один источник недоступен — проверяем каждый независимо
+  try {
+    const url = `${LOCAL_PROXY}/search?source=${source}&q=${E(query)}&page=${page}`;
+    const r = await fetch(url, {signal: AbortSignal.timeout(6000)});
+    if (!r.ok) return null;
+    const text = await r.text();
+    if (isHtmlResponse(text)) return null;
+    const data = JSON.parse(text);
+    localProxyAvailable = true;
+    return data;
+  } catch {
+    if (source === 'wb' && localProxyAvailable === null) localProxyAvailable = false;
+    return null;
+  }
+}
+
+// ================================================================
+// WILDBERRIES — реальные товары через публичный API
+// ================================================================
+function wbImg(id) {
+  // Картинки WB идут через локальный прокси — он сам подбирает корзину и кэширует
+  return `${LOCAL_PROXY}/wbimg?nm=${id}`;
+}
+function wbParsePrice(p) {
+  // sizes[0].price.product — реальная цена покупателя
+  // sizes[0].price.basic  — цена до скидки
+  if (Array.isArray(p.sizes)) {
+    for (const sz of p.sizes) {
+      const product = sz?.price?.product;
+      const basic   = sz?.price?.basic;
+      if (product > 0) {
+        const price = Math.round(product / 100);
+        const old   = basic > product ? Math.round(basic / 100) : null;
+        return { price, old };
+      }
+    }
+  }
+  // Запасной вариант
+  const sale = p.salePriceU || p.priceU || 0;
+  const orig = p.priceU || 0;
+  return {
+    price: Math.round(sale / 100),
+    old:   orig > sale ? Math.round(orig / 100) : null,
+  };
+}
+
+async function fetchWbProducts(query, page=1, count=20) {
+  const wbUrl = `https://search.wb.ru/exactmatch/ru/common/v4/search?appType=1&curr=rub&dest=-1257786&query=${E(query)}&resultset=catalog&sort=popular&suppressSpellcheck=false&page=${page}`;
+  // Сначала пробуем локальный прокси (python3 proxy.py)
+  let data = await localProxy('wb', query, page);
+  // Если прокси вернул ошибку (429 rate limit и т.д.) или пустой ответ — fallback
+  const hasProducts = data?.products?.length || data?.data?.products?.length;
+  if (!hasProducts) {
+    data = await proxyFetch(wbUrl);
+  }
+  if (!data) return [];
+  const products = data?.products || data?.data?.products || [];
+  return products.slice(0, count).map(p => {
+    const { price, old } = wbParsePrice(p);
+    return {
+      id: String(p.id) + Math.random(),
+      name: [(p.brand||''), (p.name||query)].filter(Boolean).join(' '),
+      shop: 'Wildberries', shopColor: '#cb11ab',
+      shopUrl: `https://www.wildberries.ru/catalog/${p.id}/detail.aspx`,
+      price, old, img: wbImg(p.id),
+      rating: +(p.rating || 4.2).toFixed(1),
+      reviews: p.feedbacks || 0,
+    };
+  }).filter(p => p.price > 0);
+}
+
+// ================================================================
+// УНИВЕРСАЛЬНЫЙ ПРОКСИ-ХЕЛПЕР
+// ================================================================
+function isHtmlResponse(text) {
+  const t = (text||'').trimStart();
+  return t.startsWith('<!') || t.startsWith('<html') || t.startsWith('<HTML');
+}
+
+async function proxyFetch(url, asJson=true) {
+  const parse = text => {
+    if (isHtmlResponse(text)) throw new Error('html');
+    return asJson ? JSON.parse(text) : text;
+  };
+
+  const methods = [
+    // 1. Напрямую
+    async () => {
+      const r = await fetch(url, {signal:AbortSignal.timeout(7000)});
+      const t = await r.text();
+      return parse(t);
+    },
+    // 2. allorigins raw — без JSON-обёртки
+    async () => {
+      const r = await fetch(`https://api.allorigins.win/raw?url=${E(url)}`, {signal:AbortSignal.timeout(8000)});
+      const t = await r.text();
+      return parse(t);
+    },
+    // 3. corsproxy.io
+    async () => {
+      const r = await fetch(`https://corsproxy.io/?${E(url)}`, {signal:AbortSignal.timeout(8000)});
+      const t = await r.text();
+      return parse(t);
+    },
+    // 4. allorigins get — JSON-обёртка
+    async () => {
+      const r = await fetch(`https://api.allorigins.win/get?url=${E(url)}`, {signal:AbortSignal.timeout(8000)});
+      const d = await r.json();
+      return parse(d.contents || '');
+    },
+    // 5. codetabs
+    async () => {
+      const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${E(url)}`, {signal:AbortSignal.timeout(8000)});
+      const t = await r.text();
+      return parse(t);
+    },
+    // 6. thingproxy
+    async () => {
+      const r = await fetch(`https://thingproxy.freeboard.io/fetch/${url}`, {signal:AbortSignal.timeout(8000)});
+      const t = await r.text();
+      return parse(t);
+    },
+  ];
+
+  for (let i = 0; i < methods.length; i++) {
+    try {
+      const result = await methods[i]();
+      if (result) return result;
+    } catch(e) {
+      console.warn(`proxyFetch [${i+1}/${methods.length}] failed:`, e.message, url.slice(0,60));
+    }
+  }
+  console.error('proxyFetch: все методы не сработали для', url.slice(0,80));
+  return null;
+}
+
+// ================================================================
+// OZON — реальные товары через публичный API
+// ================================================================
+async function fetchOzonProducts(query, page=1, count=10) {
+  const ozonPath = `/search/?text=${E(query)}&from_global=true&page=${page}`;
+  const ozonUrl = `https://www.ozon.ru/api/composer-api.biz/page/json/v2?url=${E(ozonPath)}`;
+  const data = (await localProxy('ozon', query, page)) || (await proxyFetch(ozonUrl));
+  if (!data) return [];
+
+  let items = [];
+  for (const val of Object.values(data.widgetStates || {})) {
+    try {
+      const parsed = typeof val === 'string' ? JSON.parse(val) : val;
+      if (Array.isArray(parsed.items) && parsed.items.length > 0) { items = parsed.items; break; }
+    } catch {}
+  }
+
+  function ozonPrice(str) { return parseInt((str||'').replace(/\D/g,''), 10) || 0; }
+
+  return items.slice(0, count).map(item => {
+    let price = 0, old = null;
+    const imgs = item.tileImage?.images || item.coverImage?.images || [];
+    const img  = imgs[0]?.url || imgs[0] || '';
+    if (Array.isArray(item.mainState)) {
+      for (const s of item.mainState) {
+        const po = s?.atom?.price || s?.price;
+        if (po) {
+          price = ozonPrice(po.price || po.priceFormatted);
+          old   = ozonPrice(po.originalPrice);
+          if (old <= price) old = null;
+          if (price > 0) break;
+        }
+      }
+    }
+    return {
+      id: String(item.id || Math.random()) + Math.random(),
+      name: item.title || query,
+      shop: 'Ozon', shopColor: '#005bff',
+      shopUrl: item.id ? `https://www.ozon.ru/product/${item.id}/` : `https://www.ozon.ru/search/?text=${E(query)}`,
+      price, old, img,
+      rating: +(item.rating || 4.2).toFixed(1),
+      reviews: item.reviewsCount || 0,
+    };
+  }).filter(p => p.price > 0);
+}
+
+// ================================================================
+// ONLINER.BY — реальные товары через публичный API
+// ================================================================
+async function fetchOnlinerProducts(query, page=1, count=8) {
+  const data = await localProxy('onliner', query, page);
+  if (!data?.items?.length) return [];
+  return data.items.slice(0, count).map(p => ({
+    id: String(p.id || Math.random()) + Math.random(),
+    name: p.name || query,
+    shop: 'Onliner.by', shopColor: '#d62027',
+    shopUrl: p.url || `https://catalog.onliner.by/search?query=${E(query)}`,
+    price: p.price || 0,
+    old: p.oldPrice > p.price ? p.oldPrice : null,
+    img: p.img || '',
+    rating: +(p.rating || 4.5).toFixed(1),
+    reviews: p.reviews || 0,
+  })).filter(p => p.price > 0);
+}
+
+// ================================================================
+// ЯНДЕКС.МАРКЕТ — реальные товары через proxy.py
+// ================================================================
+async function fetchYMProducts(query, page=1, count=10) {
+  const data = await localProxy('ym', query, page);
+  if (!data?.items?.length) return [];
+  return data.items.slice(0, count).map(p => ({
+    id: String(p.id || Math.random()) + Math.random(),
+    name: p.name || query,
+    shop: 'Яндекс.Маркет', shopColor: '#fc3f1d',
+    shopUrl: p.url || `https://market.yandex.ru/search?text=${E(query)}`,
+    price: p.price || 0,
+    old: p.oldPrice > p.price ? p.oldPrice : null,
+    img: p.img || '',
+    rating: +(p.rating || 4.2).toFixed(1),
+    reviews: p.reviews || 0,
+  })).filter(p => p.price > 0);
+}
+
+// ================================================================
+// LAMODA — реальные товары через proxy.py
+// ================================================================
+async function fetchLamodaProducts(query, page=1, count=8) {
+  const data = await localProxy('lamoda', query, page);
+  if (!data?.items?.length) return [];
+  return data.items.slice(0, count).map(p => ({
+    id: String(p.id || Math.random()) + Math.random(),
+    name: p.name || query,
+    shop: 'Lamoda', shopColor: '#2d2d2d',
+    shopUrl: p.url || `https://www.lamoda.ru/catalogsearch/result/?q=${E(query)}`,
+    price: p.price || 0,
+    old: p.oldPrice > p.price ? p.oldPrice : null,
+    img: p.img || '',
+    rating: +(p.rating || 4.3).toFixed(1),
+    reviews: p.reviews || 0,
+  })).filter(p => p.price > 0);
+}
+
+// ================================================================
+// СИТИЛИНК — через proxy.py
+// ================================================================
+async function fetchCitilinkProducts(query, page=1, count=8) {
+  const data = await localProxy('citilink', query, page);
+  if (!data?.items?.length) return [];
+  return data.items.slice(0, count).map(p => ({
+    id: String(p.id || Math.random()) + Math.random(),
+    name: p.name || query,
+    shop: 'Ситилинк', shopColor: '#ff6900',
+    shopUrl: p.url || `https://www.citilink.ru/search/?text=${E(query)}`,
+    price: p.price || 0,
+    old: p.oldPrice > p.price ? p.oldPrice : null,
+    img: p.img || '',
+    rating: +(p.rating || 4.3).toFixed(1),
+    reviews: p.reviews || 0,
+  })).filter(p => p.price > 0);
+}
+
+// ================================================================
+// СБЕРМЕГАМАРКЕТ — через proxy.py
+// ================================================================
+async function fetchMegamarketProducts(query, page=1, count=8) {
+  const data = await localProxy('megamarket', query, page);
+  if (!data?.items?.length) return [];
+  return data.items.slice(0, count).map(p => ({
+    id: String(p.id || Math.random()) + Math.random(),
+    name: p.name || query,
+    shop: 'СберМегаМаркет', shopColor: '#21a038',
+    shopUrl: p.url || `https://megamarket.ru/catalog/?q=${E(query)}`,
+    price: p.price || 0,
+    old: p.oldPrice > p.price ? p.oldPrice : null,
+    img: p.img || '',
+    rating: +(p.rating || 4.3).toFixed(1),
+    reviews: p.reviews || 0,
+  })).filter(p => p.price > 0);
+}
+
+// ================================================================
+// ДЕТСКИЙ МИР — через proxy.py
+// ================================================================
+async function fetchDetmirProducts(query, page=1, count=6) {
+  const data = await localProxy('detmir', query, page);
+  if (!data?.items?.length) return [];
+  return data.items.slice(0, count).map(p => ({
+    id: String(p.id || Math.random()) + Math.random(),
+    name: p.name || query,
+    shop: 'Детский мир', shopColor: '#e81f76',
+    shopUrl: p.url || `https://www.detmir.ru/catalog/index/name/${E(query)}/`,
+    price: p.price || 0,
+    old: p.oldPrice > p.price ? p.oldPrice : null,
+    img: p.img || '',
+    rating: +(p.rating || 4.2).toFixed(1),
+    reviews: p.reviews || 0,
+  })).filter(p => p.price > 0);
+}
+
+// ================================================================
+// ALIEXPRESS — через proxy.py + CORS-прокси fallback
+// ================================================================
+async function fetchAliExpressProducts(query, page=1, count=12) {
+  // AliExpress работает только через proxy.py (RapidAPI aliexpress-datahub)
+  const proxyData = await localProxy('ali', query, page);
+  if (proxyData?.items?.length) {
+    return proxyData.items.slice(0, count).map(p => ({
+      id: String(p.id || Math.random()) + Math.random(),
+      name: p.name || query,
+      shop: 'AliExpress', shopColor: '#ff6000',
+      shopUrl: p.url || `https://aliexpress.com/wholesale?SearchText=${E(query)}`,
+      price: p.price || 0,
+      old: p.oldPrice > p.price ? p.oldPrice : null,
+      img: p.img || '',
+      rating: +(p.rating || 4.5).toFixed(1),
+      reviews: p.reviews || 0,
+    })).filter(p => p.price > 0);
+  }
+  return [];
+}
+
+function _parseAliHtml(html, query) {
+  const out = [];
+  // Ищем данные в разных форматах которые AliExpress встраивает в HTML
+  const patterns = [
+    /window\.__INIT_DATA__\s*=\s*(\{.+?\});\s*(?:window|<\/script>)/s,
+    /window\._dida_config_\s*=\s*(\{.+?\});\s*<\/script>/s,
+    /"items"\s*:\s*(\[.+?\])\s*[,}]/s,
+    /"listItems"\s*:\s*(\[.+?\])\s*[,}]/s,
+  ];
+  for (const pat of patterns) {
+    try {
+      const m = html.match(pat);
+      if (!m) continue;
+      const data = JSON.parse(m[1]);
+      const items = Array.isArray(data) ? data :
+        (data.items || data.listItems || data.result || []);
+      if (!Array.isArray(items) || !items.length) continue;
+      for (const p of items.slice(0, 15)) {
+        const priceRaw = p.price || p.salePrice || p.minPrice || 0;
+        const price = typeof priceRaw === 'string'
+          ? Math.round(parseFloat(priceRaw.replace(/[^\d.]/g, '')) || 0)
+          : Math.round(priceRaw || 0);
+        const name = p.title || p.productTitle || p.name || query;
+        let img = p.image || p.imageUrl || p.img || '';
+        if (img.startsWith('//')) img = 'https:' + img;
+        const pid = String(p.productId || p.itemId || p.id || '');
+        const link = pid
+          ? `https://aliexpress.ru/item/${pid}.html`
+          : `https://aliexpress.ru/wholesale?SearchText=${E(query)}`;
+        if (price > 0) out.push({
+          id: pid + Math.random(),
+          name, shop: 'AliExpress', shopColor: '#ff6000', shopUrl: link,
+          price, old: null,
+          img, rating: +(p.starRating || p.rating || 4.5),
+          reviews: parseInt(p.orders || p.tradeCount || 0),
+        });
+      }
+      if (out.length) return out;
+    } catch { continue; }
+  }
+  return out;
+}
+
+// ================================================================
+// ФИЛЬТР РЕЛЕВАНТНОСТИ — убирает товары не той категории
+// ================================================================
+function relevanceFilter(items, query) {
+  const stopWords = new Set([
+    'и','в','на','с','по','для','или','от','до','из','за','под','над','при','без',
+    'не','как','так','это','все','что','купить','новый','новая','новое','цена','акция'
+  ]);
+
+  // Обрезаем слово до корня: для русских слов от 6+ букв берём первые 4,
+  // для коротких и латиницы/цифр — оставляем как есть
+  function stem(t) {
+    const isRu = /[а-яё]/.test(t);
+    return (isRu && t.length >= 6) ? t.slice(0, 4) : t;
+  }
+
+  const tokens = query.toLowerCase()
+    .split(/\s+/)
+    .map(t => t.replace(/[^а-яёa-z0-9]/gi, ''))
+    .filter(t => t.length >= 3 && !stopWords.has(t))
+    .map(stem);
+
+  // Для однословного запроса не фильтруем
+  if (tokens.length < 2) return items;
+
+  // Требуем совпадения минимум 60% слов запроса
+  const minMatch = Math.max(1, Math.ceil(tokens.length * 0.6));
+
+  const filtered = items.filter(item => {
+    const name = stem ? (item.name || '').toLowerCase() : '';
+    // Тоже стемминг для слов названия
+    const nameTokens = name.split(/\s+/).map(stem);
+    const matched = tokens.filter(t => nameTokens.some(nt => nt.includes(t) || t.includes(nt))).length;
+    return matched >= minMatch;
+  });
+
+  // Если фильтр отсеял слишком много — возвращаем оригинал (лучше лишний товар чем пусто)
+  return filtered.length >= Math.max(2, Math.floor(items.length * 0.2)) ? filtered : items;
+}
+
+// ================================================================
+// ПЕРЕМЕШИВАНИЕ — товары вразброс из разных сайтов
+// ================================================================
+function shuffleMix(...arrays) {
+  // Раскладываем по корзинам (source buckets) и чередуем по кругу в случайном порядке источников
+  const buckets = arrays.filter(a => a.length > 0);
+  if (!buckets.length) return [];
+
+  // Перемешиваем порядок источников
+  for (let i = buckets.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [buckets[i], buckets[j]] = [buckets[j], buckets[i]];
+  }
+
+  // Round-robin: берём по одному из каждого источника
+  const result = [];
+  let round = 0;
+  while (buckets.some(b => round < b.length)) {
+    for (const bucket of buckets) {
+      if (round < bucket.length) result.push(bucket[round]);
+    }
+    round++;
+  }
+
+  // Лёгкое перемешивание внутри групп (меняем соседние пары)
+  for (let i = result.length - 1; i > 0; i -= 2) {
+    if (Math.random() < 0.4) {
+      [result[i], result[i - 1]] = [result[i - 1], result[i]];
+    }
+  }
+  return result;
+}
+
+// Оставляем interleave для совместимости
+function interleave(...arrays) {
+  return shuffleMix(...arrays);
+}
+
+// ================================================================
+// СОСТОЯНИЕ
+// ================================================================
+let allItems     = [];
+let filtered     = [];
+let shown        = 0;
+const PAGE       = 10;
+let minF = null, maxF = null;
+let lastQ  = '';
+let lastSort = 'rel';
+let loadPage = 1; // для подгрузки следующих страниц
+
+// ================================================================
+// ФОТО — ищем через Bing Images (без CORS через corsproxy.io)
+// Возвращает массив URL картинок
+// ================================================================
+async function fetchImages(query, count=20) {
+  const searchUrl = `https://www.bing.com/images/search?q=${E(query + ' купить товар')}&count=${count}&first=1&mkt=ru-RU`;
+
+  function parseImages(html) {
+    const murls = [...html.matchAll(/murl&quot;:&quot;(https?:[^&"]+?)&quot;/g)].map(m=>m[1]);
+    if (murls.length >= 3) return murls.slice(0, count);
+    const imgs = [...html.matchAll(/src="(https?:\/\/[^"]+\.(jpg|jpeg|png|webp)[^"]*?)"/gi)].map(m=>m[1]);
+    return imgs.filter(u=>!u.includes('bing.com')&&!u.includes('microsoft')).slice(0, count);
+  }
+
+  // Прокси 1: corsproxy.io — возвращает HTML напрямую
+  try {
+    const r = await fetch(`https://corsproxy.io/?${E(searchUrl)}`, { signal: AbortSignal.timeout(7000) });
+    if (r.ok) { const imgs = parseImages(await r.text()); if (imgs.length >= 3) return imgs; }
+  } catch {}
+
+  // Прокси 2: allorigins.win — возвращает JSON {contents}
+  try {
+    const r = await fetch(`https://api.allorigins.win/get?url=${E(searchUrl)}`, { signal: AbortSignal.timeout(7000) });
+    if (r.ok) { const d = await r.json(); const imgs = parseImages(d.contents||''); if (imgs.length >= 3) return imgs; }
+  } catch {}
+
+  // Прокси 3: codetabs.com
+  try {
+    const r = await fetch(`https://api.codetabs.com/v1/proxy/?quest=${E(searchUrl)}`, { signal: AbortSignal.timeout(7000) });
+    if (r.ok) { const imgs = parseImages(await r.text()); if (imgs.length >= 3) return imgs; }
+  } catch {}
+
+  return [];
+}
+
+// ================================================================
+// ПОИСК — получаем картинки и генерируем карточки товаров
+// Каждый магазин = отдельная карточка с разной ценой
+// ================================================================
+function shopSubset(query, offset=0) {
+  // Выбираем магазины которые подходят по типу товара
+  const q = query.toLowerCase();
+  let shops = [...SHOPS];
+
+  // Фильтруем неподходящие магазины
+  const isClothes = /платье|джинс|куртк|пальто|рубашк|футболк|юбк|кросс|обувь|сапог|туфл|кед|sneaker|dress|jacket|shirt|shoes/i.test(q);
+  const isTech    = /телефон|смартфон|ноутбук|наушник|пылесос|телевизор|планшет|часы|phone|laptop|tablet/i.test(q);
+  const isFood    = /корм|продукт|еда|гречк|молоко|сыр|чай|кофе зерн|шоколад|food/i.test(q);
+  const isFurni   = /диван|кровать|шкаф|стол|стул|комод|матрас|ковёр|мебель|sofa|bed|chair/i.test(q);
+  const isKids    = /игрушк|lego|лего|кукла|коляск|детск|baby/i.test(q);
+
+  if (isClothes) shops = shops.filter(s=>!['DNS','М.Видео','Ситилинк','ВкусВилл','Leroy Merlin'].includes(s.name));
+  if (isTech)    shops = shops.filter(s=>!['Lamoda','ВкусВилл','Leroy Merlin','Hoff'].includes(s.name));
+  if (isFood)    shops = shops.filter(s=>['Wildberries','Ozon','ВкусВилл','Яндекс.Маркет'].includes(s.name));
+  if (isFurni)   shops = shops.filter(s=>['Wildberries','Ozon','Hoff','Яндекс.Маркет','СберМегаМаркет'].includes(s.name));
+  if (isKids)    shops = shops.filter(s=>['Wildberries','Ozon','Детский мир','Яндекс.Маркет'].includes(s.name));
+  if (shops.length < 4) shops = SHOPS.slice(0,6);
+
+  // Ротируем магазины при подгрузке
+  const start = (offset * 4) % shops.length;
+  const rotated = [...shops.slice(start), ...shops.slice(0,start)];
+  return rotated.slice(0, Math.min(10, rotated.length));
+}
+
+function randBetween(a,b){ return Math.floor(Math.random()*(b-a)+a); }
+function randPrice(query) {
+  const q=query.toLowerCase();
+  if(/iphone 15 pro max/i.test(q))   return [119990,149990];
+  if(/iphone 15 pro/i.test(q))       return [99990,129990];
+  if(/iphone 15/i.test(q))           return [69990,89990];
+  if(/iphone 14/i.test(q))           return [49990,74990];
+  if(/macbook pro/i.test(q))         return [149990,249990];
+  if(/macbook air/i.test(q))         return [89990,129990];
+  if(/samsung galaxy s24 ultra/i.test(q)) return [99990,129990];
+  if(/samsung galaxy s24/i.test(q))  return [54990,79990];
+  if(/samsung galaxy a/i.test(q))    return [14990,39990];
+  if(/xiaomi|redmi/i.test(q))        return [7990,54990];
+  if(/airpods pro/i.test(q))         return [12990,18990];
+  if(/airpods/i.test(q))             return [8990,14990];
+  if(/sony wh|sony wf/i.test(q))     return [14990,34990];
+  if(/наушники|headphones/i.test(q)) return [1990,29990];
+  if(/dyson v15/i.test(q))           return [49990,74990];
+  if(/dyson v12/i.test(q))           return [39990,54990];
+  if(/dyson/i.test(q))               return [24990,74990];
+  if(/пылесос/i.test(q))             return [3990,59990];
+  if(/кофемашина|delonghi|nespresso/i.test(q)) return [8990,54990];
+  if(/ноутбук|laptop/i.test(q))      return [24990,199990];
+  if(/телевизор|oled|qled/i.test(q)) return [19990,149990];
+  if(/холодильник/i.test(q))         return [24990,89990];
+  if(/nike air force/i.test(q))      return [6990,12990];
+  if(/nike air max/i.test(q))        return [7490,14990];
+  if(/nike dunk/i.test(q))           return [7990,13990];
+  if(/nike/i.test(q))                return [3990,14990];
+  if(/adidas/i.test(q))              return [3490,12990];
+  if(/new balance/i.test(q))         return [6990,18990];
+  if(/кроссовки|обувь|sneaker/i.test(q)) return [2990,14990];
+  if(/платье|dress/i.test(q))        return [1490,7990];
+  if(/джинсы|jeans/i.test(q))        return [2490,8990];
+  if(/куртка|пальто|jacket/i.test(q))return [3990,18990];
+  if(/диван/i.test(q))               return [19990,119990];
+  if(/кровать|матрас/i.test(q))      return [9990,79990];
+  if(/шкаф/i.test(q))                return [14990,89990];
+  if(/велосипед/i.test(q))           return [9990,79990];
+  if(/playstation|ps5/i.test(q))     return [39990,59990];
+  if(/xbox/i.test(q))                return [39990,59990];
+  if(/nintendo switch/i.test(q))     return [24990,39990];
+  if(/корм для кошек/i.test(q))      return [490,3990];
+  if(/корм для собак/i.test(q))      return [790,7990];
+  if(/lego|лего/i.test(q))           return [990,19990];
+  if(/духи|парфюм|perfume/i.test(q)) return [2990,24990];
+  return [490,49990];
+}
+
+function buildItems(query, images, shopsArr) {
+  const [pMin, pMax] = randPrice(query);
+  const basePrice = randBetween(pMin, pMax);
+  // Сортируем магазины чтобы дать каждому немного другую цену
+  return shopsArr.map((shop,i) => {
+    const variation = 0.88 + i*0.03 + (Math.random()*0.06);
+    const price = Math.round(basePrice * variation / 10)*10;
+    const hasDisc = Math.random()>0.35;
+    const discPct = randBetween(5,35);
+    const oldPrice = hasDisc ? Math.round(price*(1+discPct/100)/10)*10 : null;
+    const img = images[i % Math.max(images.length,1)] || null;
+    return {
+      id: Date.now()+i+Math.random(),
+      name: query,
+      shop: shop.name,
+      shopColor: shop.color,
+      shopUrl: shop.url(query),
+      price,
+      old: oldPrice,
+      img,
+      rating: +(3.8+Math.random()*1.1).toFixed(1),
+      reviews: randBetween(50,8000),
+    };
+  });
+}
+
+// ================================================================
+// БЛОК ССЫЛОК НА ВСЕ МАГАЗИНЫ
+// ================================================================
+const ALL_STORES = [
+  { name:'Ozon',           color:'#005bff', url:q=>`https://www.ozon.ru/search/?text=${E(q)}` },
+  { name:'Яндекс.Маркет', color:'#fc3f1d', url:q=>`https://market.yandex.ru/search?text=${E(q)}` },
+  { name:'СберМегаМаркет',color:'#21a038', url:q=>`https://megamarket.ru/catalog/?q=${E(q)}` },
+  { name:'Ситилинк',      color:'#ff6900', url:q=>`https://www.citilink.ru/search/?q=${E(q)}` },
+  { name:'DNS',            color:'#111',    url:q=>`https://www.dns-shop.ru/search/?q=${E(q)}` },
+  { name:'М.Видео',        color:'#e21f1f', url:q=>`https://www.mvideo.ru/search?text=${E(q)}` },
+  { name:'Эльдорадо',     color:'#ff6600', url:q=>`https://www.eldorado.ru/search/catalog.php?q=${E(q)}` },
+  { name:'Lamoda',         color:'#2d2d2d', url:q=>`https://www.lamoda.ru/catalogsearch/result/?q=${E(q)}` },
+  { name:'Детский мир',   color:'#0078c8', url:q=>`https://www.detmir.ru/catalog/index/name/${E(q)}/` },
+  { name:'Hoff',           color:'#e4002b', url:q=>`https://hoff.ru/search/?q=${E(q)}` },
+  { name:'Leroy Merlin',   color:'#00a650', url:q=>`https://leroymerlin.ru/search/?q=${E(q)}` },
+  { name:'AliExpress',     color:'#e43226', url:q=>`https://www.aliexpress.ru/wholesale?SearchText=${E(q)}` },
+  { name:'Авито',          color:'#00aeef', url:q=>`https://www.avito.ru/all?q=${E(q)}` },
+  { name:'Золотое Яблоко',color:'#f4c300', url:q=>`https://goldapple.ru/search?query=${E(q)}` },
+  { name:'ВкусВилл',      color:'#3cb34a', url:q=>`https://vkusvill.ru/goods/?q=${E(q)}` },
+];
+
+function showStoreLinks(query) {
+  const block = document.getElementById('storesBlock');
+  const linksEl = document.getElementById('storeLinks');
+  document.getElementById('storesQuery').textContent = query;
+  linksEl.innerHTML = ALL_STORES.map(s => `
+    <a href="${s.url(query)}" target="_blank" rel="noopener" style="
+      display:inline-flex;align-items:center;gap:6px;
+      padding:8px 14px;border-radius:50px;
+      background:${s.color}18;border:1px solid ${s.color}44;
+      color:var(--text);font-size:13px;font-weight:500;
+      transition:var(--tr);text-decoration:none;
+    " onmouseover="this.style.background='${s.color}30';this.style.borderColor='${s.color}'"
+       onmouseout="this.style.background='${s.color}18';this.style.borderColor='${s.color}44'">
+      <span style="width:8px;height:8px;border-radius:50%;background:${s.color};flex-shrink:0"></span>
+      ${s.name}
+    </a>`).join('');
+  block.style.display = 'block';
+}
+
+// ================================================================
+// ГЛАВНАЯ ФУНКЦИЯ ПОИСКА
+// ================================================================
+async function doSearch(query, append=false) {
+  query = query.trim();
+  if (!query) return;
+
+  lastQ = query;
+  if (!append) {
+    allItems = [];
+    loadPage = 1;
+    shown = 0;
+    minF = null; maxF = null;
+    document.getElementById('priceMin').value='';
+    document.getElementById('priceMax').value='';
+  } else {
+    loadPage++;
+  }
+
+  // Скролл
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+
+  // Статус
+  setStatus(true, append ? `Загружаем ещё предложения по «${query}»...` : `Ищем товары «${query}» в интернете...`);
+
+  // Скелетоны
+  const g = document.getElementById('grid');
+  if (!append) {
+    g.innerHTML = makeSkelHtml(PAGE);
+    document.getElementById('resTitle').textContent = `Ищем: «${query}»`;
+    document.getElementById('resCount').textContent = 'загружаем...';
+  } else {
+    const wrap = document.createElement('div');
+    wrap.id = 'skelAppend';
+    wrap.style.display = 'contents';
+    wrap.innerHTML = makeSkelHtml(6);
+    g.appendChild(wrap);
+  }
+  document.getElementById('moreWrap').style.display='none';
+  lockBtns(true);
+
+  try {
+    // Параллельный поиск по всем источникам
+    const [wbItems, ozonItems, ymItems, lamodaItems, onlinerItems,
+           citilinkItems, megamarketItems, detmirItems, aliItems] = await Promise.all([
+      fetchWbProducts(query, loadPage, 30),
+      fetchOzonProducts(query, loadPage, 10),
+      fetchYMProducts(query, loadPage, 8),
+      fetchLamodaProducts(query, loadPage, 6),
+      fetchOnlinerProducts(query, loadPage, 8),
+      fetchCitilinkProducts(query, loadPage, 8),
+      fetchMegamarketProducts(query, loadPage, 8),
+      fetchDetmirProducts(query, loadPage, 6),
+      fetchAliExpressProducts(query, loadPage, 18),
+    ]);
+
+    // Фильтруем по релевантности — убираем товары не той категории
+    const rf = arr => relevanceFilter(arr, query);
+    const [wbF, aliF, ozonF, onlinerF, citilinkF, megaF, ymF, lamodaF, detmirF] =
+      [wbItems, aliItems, ozonItems, onlinerItems, citilinkItems, megamarketItems, ymItems, lamodaItems, detmirItems]
+      .map(arr => rf(arr));
+
+    // Строгое чередование: WB → Ali → Onliner → WB → Ali → Onliner → ...
+    // Остальные источники добавляются в конец если есть
+    const newItems = (() => {
+      const main = [wbF, aliF, onlinerF]; // порядок: ВБ, Али, Онлайнер
+      const extra = [ozonF, citilinkF, megaF, ymF, lamodaF, detmirF].flat();
+      const result = [];
+      const len = Math.max(...main.map(a => a.length));
+      for (let i = 0; i < len; i++) {
+        for (const bucket of main) {
+          if (i < bucket.length) result.push(bucket[i]);
+        }
+      }
+      // Остальные источники добавляем в конец
+      result.push(...extra);
+      return result;
+    })();
+
+    if (!append) {
+      g.innerHTML='';
+      shown=0;
+    } else {
+      document.getElementById('skelAppend')?.remove();
+    }
+
+    if (newItems.length === 0 && !append) {
+      g.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div>
+        <p>По запросу <b>«${query}»</b> ничего не найдено.</p>
+        <p style="font-size:13px;margin-top:8px;color:var(--muted)">Возможно, магазины временно недоступны. Попробуйте позже или откройте напрямую:</p>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center">
+          <a href="https://www.wildberries.ru/catalog/0/search.aspx?search=${E(query)}" target="_blank" style="padding:8px 16px;background:#cb11ab;color:#fff;border-radius:8px;font-size:13px;font-weight:600">Wildberries</a>
+          <a href="https://www.ozon.ru/search/?text=${E(query)}" target="_blank" style="padding:8px 16px;background:#005bff;color:#fff;border-radius:8px;font-size:13px;font-weight:600">Ozon</a>
+          <a href="https://megamarket.ru/catalog/?q=${E(query)}" target="_blank" style="padding:8px 16px;background:#21a038;color:#fff;border-radius:8px;font-size:13px;font-weight:600">СберМегаМаркет</a>
+        </div>
+      </div>`;
+      document.getElementById('resTitle').textContent = `Результаты по запросу «${query}»`;
+      document.getElementById('resCount').textContent = '0 предложений';
+      document.getElementById('moreWrap').style.display='none';
+      setStatus(false);
+      lockBtns(false);
+      return;
+    }
+
+    allItems = allItems.concat(newItems);
+    filtered = applyAll(allItems);
+
+    renderSlice(filtered, append);
+
+    document.getElementById('resTitle').textContent = `Результаты по запросу «${query}»`;
+    document.getElementById('resCount').textContent = `${allItems.length} реальных товаров`;
+    document.getElementById('moreWrap').style.display = 'block';
+    showStoreLinks(query);
+
+  } catch(err) {
+    console.error(err);
+    document.getElementById('skelAppend')?.remove();
+    if (!append) {
+      g.innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div>
+        <p>Не удалось получить данные. Проверьте интернет и повторите.</p></div>`;
+    }
+  } finally {
+    setStatus(false);
+    lockBtns(false);
+  }
+}
+
+// ================================================================
+// РЕНДЕР
+// ================================================================
+function fmt(n){ return Number(n).toLocaleString('ru-RU')+'\u00a0₽'; }
+function dPct(p,o){ return (o&&o>p)?Math.round((1-p/o)*100):0; }
+function starsHtml(r){ const f=Math.floor(r),h=r-f>=.5; return '★'.repeat(f)+(h?'½':'')+'☆'.repeat(5-f-(h?1:0)); }
+
+function makeCardHtml(p, delay){
+  const d=dPct(p.price,p.old);
+  return `<div class="pcard" style="animation-delay:${delay}ms">
+    <div class="pcard__img-wrap">
+      ${p.img
+        ? `<img class="pcard__img" src="${p.img}" alt="${p.name}" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+           <div class="pcard__no-img" style="display:none"><span>🛍️</span><small>${p.shop}</small></div>`
+        : `<div class="pcard__no-img"><span>🛍️</span><small>Фото недоступно</small></div>`
+      }
+      ${d>=5?`<div class="pcard__disc-badge">−${d}%</div>`:''}
+      <div class="pcard__shop-badge" style="background:${p.shopColor}">${p.shop}</div>
+    </div>
+    <div class="pcard__body">
+      <div class="pcard__source">${p.shop}</div>
+      <div class="pcard__name">${p.name}</div>
+      <div class="pcard__shop"><span class="pcard__dot" style="background:${p.shopColor}"></span>${p.shop}</div>
+      <div class="pcard__prices">
+        <span class="pcard__price">${fmt(p.price)}</span>
+        ${p.old?`<span class="pcard__old">${fmt(p.old)}</span>`:''}
+      </div>
+      <div class="pcard__rating"><span class="s">${starsHtml(p.rating)}</span> ${p.rating} · ${p.reviews.toLocaleString('ru-RU')} отз.</div>
+      <a href="${p.shopUrl}" class="pcard__btn" target="_blank" rel="noopener noreferrer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        Перейти в ${p.shop}
+      </a>
+    </div>
+  </div>`;
+}
+
+function makeSkelHtml(n){
+  return Array.from({length:n},(_,i)=>`
+    <div class="skel" style="animation-delay:${i*60}ms">
+      <div class="skel-img"></div>
+      <div class="skel-body">
+        <div class="skel-line" style="height:11px;width:40%"></div>
+        <div class="skel-line" style="height:14px;width:90%"></div>
+        <div class="skel-line" style="height:14px;width:70%"></div>
+        <div class="skel-line" style="height:22px;width:50%"></div>
+        <div class="skel-line" style="height:38px;width:100%;border-radius:10px;margin-top:4px"></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderSlice(items, append){
+  const g=document.getElementById('grid');
+  if(!items.length&&!append){
+    g.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div>
+      <p>По запросу <b>«${lastQ}»</b> не удалось найти товары.<br>Попробуйте другое название.</p></div>`;
+    document.getElementById('moreWrap').style.display='none';
+    return;
+  }
+  const slice=items.slice(shown,shown+PAGE);
+  shown+=slice.length;
+  slice.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.innerHTML=makeCardHtml(p,i*50);
+    g.appendChild(el.firstElementChild);
+  });
+}
+
+function applyAll(items){
+  let r=[...items];
+  if(minF!==null) r=r.filter(p=>p.price>=minF);
+  if(maxF!==null) r=r.filter(p=>p.price<=maxF);
+  if(lastSort==='asc')  r.sort((a,b)=>a.price-b.price);
+  if(lastSort==='desc') r.sort((a,b)=>b.price-a.price);
+  if(lastSort==='disc') r.sort((a,b)=>{ const da=a.old?(1-a.price/a.old):0,db=b.old?(1-b.price/b.old):0; return db-da; });
+  return r;
+}
+
+function setStatus(show,text=''){
+  const el=document.getElementById('searchStatus');
+  el.style.display=show?'flex':'none';
+  if(text) document.getElementById('statusText').textContent=text;
+}
+function lockBtns(lock){
+  document.getElementById('heroBtn').disabled=lock;
+  document.getElementById('ctaBtn').disabled=lock;
+  document.getElementById('moreBtn').disabled=lock;
+}
+
+// ================================================================
+// ОБРАБОТЧИКИ
+// ================================================================
+function trigger(v){
+  v=v.trim(); if(!v) return;
+  document.getElementById('heroIn').value=v;
+  document.getElementById('ctaIn').value=v;
+  doSearch(v);
+}
+
+document.getElementById('heroBtn').onclick=()=>trigger(document.getElementById('heroIn').value);
+document.getElementById('heroIn').onkeydown=e=>{ if(e.key==='Enter') trigger(e.target.value); };
+document.getElementById('ctaBtn').onclick=()=>trigger(document.getElementById('ctaIn').value);
+document.getElementById('ctaIn').onkeydown=e=>{ if(e.key==='Enter') trigger(e.target.value); };
+
+document.querySelectorAll('.tag').forEach(t=>{ t.onclick=()=>trigger(t.dataset.q); });
+
+document.getElementById('moreBtn').onclick=()=>{ if(lastQ) doSearch(lastQ,true); };
+
+// Сортировка
+document.querySelectorAll('.fbtn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); lastSort=btn.dataset.sort;
+    if(allItems.length){ filtered=applyAll(allItems); shown=0; document.getElementById('grid').innerHTML=''; renderSlice(filtered,false); }
+  };
+});
+
+// Фильтр цены
+document.getElementById('applyPrice').onclick=()=>{
+  const mn=document.getElementById('priceMin').value;
+  const mx=document.getElementById('priceMax').value;
+  minF=mn!==''?parseInt(mn):null;
+  maxF=mx!==''?parseInt(mx):null;
+  if(allItems.length){
+    filtered=applyAll(allItems); shown=0;
+    const g=document.getElementById('grid'); g.innerHTML='';
+    if(filtered.length){ renderSlice(filtered,false); document.getElementById('resCount').textContent=`${filtered.length} из ${allItems.length} предложений`; }
+    else{ g.innerHTML=`<div class="empty"><div class="empty-icon">💰</div><p>В выбранном диапазоне нет товаров. Расширьте диапазон цен.</p></div>`; }
+  }
+};
+document.getElementById('resetPrice').onclick=()=>{
+  minF=null; maxF=null;
+  document.getElementById('priceMin').value='';
+  document.getElementById('priceMax').value='';
+  if(allItems.length){ filtered=applyAll(allItems); shown=0; document.getElementById('grid').innerHTML=''; renderSlice(filtered,false); document.getElementById('resCount').textContent=`${allItems.length} предложений`; }
+};
+['priceMin','priceMax'].forEach(id=>{ document.getElementById(id).onkeydown=e=>{ if(e.key==='Enter') document.getElementById('applyPrice').click(); }; });
+
+// FAQ
+document.querySelectorAll('.fq').forEach(btn=>{
+  btn.onclick=()=>{
+    const item=btn.parentElement,a=item.querySelector('.fa'),open=item.classList.contains('open');
+    document.querySelectorAll('.fi').forEach(i=>{ i.classList.remove('open'); i.querySelector('.fa').style.maxHeight='0'; });
+    if(!open){ item.classList.add('open'); a.style.maxHeight=a.scrollHeight+'px'; }
+  };
+});
+
+// Header
+window.addEventListener('scroll',()=>{ document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>20); },{passive:true});
+
+// Меню
+const burger=document.getElementById('burger'),nav=document.getElementById('nav');
+burger.onclick=()=>{ const o=nav.classList.toggle('open'); burger.classList.toggle('active',o); document.body.style.overflow=o?'hidden':''; };
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{ nav.classList.remove('open'); burger.classList.remove('active'); document.body.style.overflow=''; }));
+
+// Scroll reveal
+if('IntersectionObserver' in window){
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; obs.unobserve(e.target); } }); },{threshold:.1});
+  document.querySelectorAll('.step,.ben,.plt,.fi').forEach((el,i)=>{ el.style.cssText+=`opacity:0;transform:translateY(18px);transition:opacity .5s ease ${(i%6)*55}ms,transform .5s ease ${(i%6)*55}ms`; obs.observe(el); });
+}
+</script>
+
+<footer style="background:#0c0e14;border-top:1px solid rgba(255,255,255,.07);padding:28px 24px;text-align:center;margin-top:60px">
+  <div style="max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:center">
+    <div style="font-size:13px;color:#8890a8">Сайт создан: <span style="color:#e8eaf0;font-weight:600">Большаков и Широкий</span></div>
+    <div style="font-size:13px;color:#8890a8">Поддержка: <a href="tel:+79013300976" style="color:#00e5a0;font-weight:600;text-decoration:none">8 (901) 330-09-76</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
